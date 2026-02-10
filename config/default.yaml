@@ -1,0 +1,44 @@
+# default.yaml — Example configuration for creating an ONNX model.
+#
+# This config describes a simple graph:  Y = Relu(X @ W + B)
+# Run with:  python scripts/create_model.py --config config/default.yaml
+
+graph_name: linear_relu
+opset_version: 21
+producer_name: onnx-model-creation-workflow
+doc_string: "Simple linear layer with ReLU activation."
+output_path: output/model.onnx
+
+# ─── Step 1: Input/Output Specifications ────────────────────────────
+inputs:
+  - name: X
+    dtype: float
+    shape: [batch, 784]
+  - name: W
+    dtype: float
+    shape: [784, 10]
+  - name: B
+    dtype: float
+    shape: [10]
+
+outputs:
+  - name: Y
+    dtype: float
+    shape: [batch, 10]
+
+# ─── Step 2: Operator Nodes ─────────────────────────────────────────
+nodes:
+  - op_type: MatMul
+    inputs: [X, W]
+    outputs: [XW]
+    name: matmul_0
+
+  - op_type: Add
+    inputs: [XW, B]
+    outputs: [Z]
+    name: add_0
+
+  - op_type: Relu
+    inputs: [Z]
+    outputs: [Y]
+    name: relu_0
